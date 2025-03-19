@@ -96,6 +96,7 @@ class InputLinkFrame(tk.Frame):
         self.textLabel.update_idletasks()
         
         try:
+            self.data["url"] = user_input
             ydl(user_input, r'.\\mcc\\tmp')
             self.controller.show_frame("trim")
         except Exception as e:

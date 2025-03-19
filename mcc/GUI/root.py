@@ -29,6 +29,9 @@ class Application:
         master.geometry("400x350")
         master.grid_rowconfigure(0, weight=1)
         master.grid_columnconfigure(0, weight=1)
+
+        self.data = {"url": None, "octave": 0, "trim_coords": [0, 0, 0, 0]}
+        
         
         # 各フレームの作成
         self.input_frame = InputLinkFrame(master, self)
