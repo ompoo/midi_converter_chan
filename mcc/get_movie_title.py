@@ -1,5 +1,6 @@
 import requests
 import re
+import os
 
 def get_youtube_thumbnail(video_url: str) -> None:
     # 正規表現を使って動画IDを抽出
@@ -17,14 +18,18 @@ def get_youtube_thumbnail(video_url: str) -> None:
     # サムネイル画像をダウンロード
     response = requests.get(thumbnail_url)
     
+    # ./tmp フォルダが存在しない場合は作成
+    os.makedirs("../tmp", exist_ok=True)
+    
     # 画像が取得できたか確認
     if response.status_code == 200:
-        with open(f"{video_id}_thumbnail.jpg", "wb") as file:
+        # ファイルを ./tmp/thumbnail.jpg として保存
+        with open("../tmp/thumbnail.jpg", "wb") as file:
             file.write(response.content)
-        print(f"サムネイル画像を保存しました: {video_id}_thumbnail.jpg")
+        print("サムネイル画像を ../tmp/thumbnail.jpg に保存しました。")
     else:
         print("サムネイル画像の取得に失敗しました。")
 
 # 使用例
-# video_url = "https://www.youtube.com/watch?v=2R_LwO3Zi7s&ab_channel=RIN__"
-# get_youtube_thumbnail(video_url)
+video_url = "https://www.youtube.com/watch?v=2R_LwO3Zi7s&ab_channel=RIN__"
+get_youtube_thumbnail(video_url)
