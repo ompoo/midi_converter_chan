@@ -1,7 +1,8 @@
 import cv2
 import numpy as np
 
-def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
+
+def detect_keyboard(image: cv2.typing.MatLike, debug: bool = False) -> dict:
     if debug:
         # 検出結果を描画
         output_image = image.copy()
@@ -12,9 +13,9 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
     # エッジ検出（Cannyフィルタ）
     edges = cv2.Canny(gray, 50, 150)
 
-    # Hough変換で水平方向の線を検出
+    # Hough変換で線を検出
     lines = cv2.HoughLinesP(
-        edges, 1, np.pi / 180, threshold=100, minLineLength=100, maxLineGap=10
+        edges, 1, np.pi / 180, threshold=100, minLineLength=50, maxLineGap=10
     )
 
     # 水平線のy座標を収集
@@ -22,10 +23,13 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
     if lines is not None:
         for line in lines:
             x1, y1, x2, y2 = line[0]
-            if abs(y1 - y2) < 5:  # 水平ラインのみ抽出
+            if abs(y1 - y2) < 5 and abs(x1 - x2) > image.shape[0] / 2:  # 水平ラインのみ抽出
                 y_coords.append((y1 + y2) / 2)
+                cv2.line(output_image, (int(x1), int(y1)), (int(x2), int(y2)), (0, 0, 255), 2)
 
     y_coords.sort()
+    if image.shape[0] - y_coords[-1] > 10:
+        y_coords.append(image.shape[0] - 1)
     y_ranges = {(y_coords[i], y_coords[i + 1]): 0 for i in range(len(y_coords) - 1)}
 
     # 垂直線のx座標を収集
@@ -35,7 +39,7 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
             x1, y1, x2, y2 = line[0]
             if abs(x1 - x2) < 5:  # 垂直ラインのみ抽出
                 x_coords.append((y1, y2))
-                # cv2.line(output_image, (int(x1), int(y1)), (int(x2), int(y2)), (0, 0, 255), 2)
+                cv2.line(output_image, (int(x1), int(y1)), (int(x2), int(y2)), (0, 0, 255), 2)
 
     for x1, x2 in x_coords:
         for y_range in y_ranges.keys():
@@ -51,13 +55,23 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
     else:
         keyboard_region = image  # 失敗時は全体を返す
 
-
     # 鍵盤の範囲（上端, 下端）が事前に特定されている
     keyboard_top, keyboard_bottom = keyboard_range
     keyboard_height = keyboard_bottom - keyboard_top
 
     # 鍵盤部分を切り抜く
     keyboard_region = image[int(keyboard_top) : int(keyboard_bottom), :]
+
+    if debug:
+        cv2.imshow("Detected Keyboard Region", keyboard_region)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+
+        cv2.imshow("Detected Keys", output_image)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+
+        cv2.imwrite("detected_keyboard.jpg", output_image)
 
     # グレースケール変換
     keyboard_gray = cv2.cvtColor(keyboard_region, cv2.COLOR_BGR2GRAY)
@@ -83,6 +97,7 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
                 black_keys.append((start_x, x))  # 黒鍵の範囲を保存
         prev_pixel = scan_line[x]
 
+
     # 黒鍵の位置を元に白鍵の位置を推定
     white_keys = []
     for i in range(len(black_keys) - 1):
@@ -92,6 +107,39 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
         white_keys.insert(0, (0, black_keys[0][0]))
     if black_keys[-1][1] < len(scan_line) - 10:
         white_keys.append((black_keys[-1][1], len(scan_line) - 1))
+
+    if debug:
+        print("Black Keys:", black_keys)
+        print("White Keys:", white_keys)
+        for x1, x2 in black_keys:
+            cv2.line(
+                output_image,
+                (int(x1), int(keyboard_range[0] + scan_y)),
+                (int(x2), int(keyboard_range[0] + scan_y)),
+                (0, 255, 0),
+                2,
+            )
+        for i, (x1, x2) in enumerate(white_keys):
+            cv2.line(
+                output_image,
+                (int(x1), int(keyboard_range[0] + scan_y)),
+                (int(x2), int(keyboard_range[0] + scan_y)),
+                (0, i * 128 % 255, 255),
+                2,
+            )
+
+        # 結果を表示
+        # cv2.imshow("Detected Keys", output_image)
+        # cv2.waitKey(0)
+        # cv2.destroyAllWindows()
+
+        # 結果を表示
+        cv2.imshow("Detected Keyboard", image)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+
+        # 結果を保存
+        # cv2.imwrite("detected_keyboard.jpg", output_image)
 
     # Calculate average width of the initially detected white keys
     widths = [(x2 - x1) for (x1, x2) in white_keys]
@@ -111,42 +159,29 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
 
     white_keys = split_white_keys
 
-    if debug:
-        print("Black Keys:", black_keys)
-        print("White Keys:", white_keys)
-        for x1, x2 in black_keys:
-            cv2.line(
-                output_image,
-                (int(x1), int(keyboard_range[0] + scan_y)),
-                (int(x2), int(keyboard_range[0] + scan_y)),
-                (0, 255, 0),
-                2,
-            )
-        for i, (x1, x2) in enumerate(white_keys):
-            cv2.line(
-                output_image,
-                (int(x1), int(keyboard_range[0] + scan_y)),
-                (int(x2), int(keyboard_range[0] + scan_y)),
-                (0, i*128 % 255, 255),
-                2,
-            )
+    sounds = ["C", "D", "E", "F", "G", "A", "B"]
+    first_double = None
+    second_doulbe = None
+    for i in range(len(white_keys) - 1):
+        if not first_double and white_keys[i][1] == white_keys[i + 1][0]:
+            first_double = i
+        elif first_double and white_keys[i][1] == white_keys[i + 1][0]:
+            second_double = i
+            break
+    if second_double - first_double == 3:
+        first_sound = 6 - first_double
+    elif second_double - first_double == 4:
+        first_sound = 2 - first_double
 
-        # 結果を表示
-        cv2.imshow("Detected Keys", output_image)
-        cv2.waitKey(0)
-        cv2.destroyAllWindows()
+    return {
+        "black_keys": black_keys,
+        "white_keys": white_keys,
+        "y": int(scan_y),
+        "first_sound_index": first_sound,
+        "first_sound_name": sounds[first_sound],
+    }
 
-
-        # # 結果を表示
-        # cv2.imshow("Detected Keyboard", image)
-        # cv2.waitKey(0)
-        # cv2.destroyAllWindows()
-
-        # 結果を保存
-        cv2.imwrite("detected_keyboard.jpg", output_image)
-
-    return {"black_keys": black_keys, "white_keys": white_keys, "y": scan_y}
 
 if __name__ == "__main__":
-    print(detect_keyboard(cv2.imread("./sample/sample.jpg")))
+    print(detect_keyboard(cv2.imread("./sample/test6.png"), debug=True))
     # detect_keyboard(cv2.imread("./sample/sample.jpg"), debug=True)
