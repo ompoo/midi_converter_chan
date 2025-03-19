@@ -1,9 +1,8 @@
 import cv2
 import numpy as np
-import matplotlib.pyplot as plt
 
 # 画像を読み込む
-image_path = "./sample/sample.jpg"
+image_path = "./sample/test2.png"
 image = cv2.imread(image_path)
 
 # 検出結果を描画
@@ -123,12 +122,12 @@ for x1, x2 in black_keys:
         (0, 255, 0),
         2,
     )
-for x1, x2 in split_white_keys:
+for i, (x1, x2) in enumerate(split_white_keys):
     cv2.line(
         output_image,
         (int(x1), int(keyboard_range[0] + scan_y)),
         (int(x2), int(keyboard_range[0] + scan_y)),
-        (0, i*10 % 255, 255),
+        (0, i*128 % 255, 255),
         2,
     )
 
