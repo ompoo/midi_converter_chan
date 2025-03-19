@@ -1,6 +1,9 @@
 import cv2
 import tkinter as tk
 from PIL import Image, ImageTk
+from requests import get
+
+from mcc.video_trimmer import get_duration, trim_video
 
 class TrimFrame(tk.Frame):
     def __init__(self, parent, controller=None):
@@ -8,7 +11,7 @@ class TrimFrame(tk.Frame):
         self.controller = controller
         self.trim_coords = [0, 0, 0, 0]  # x1, y1, x2, y2
         self.dragging = False
-        self.video_path = './sample/movie_sample.mp4'
+        self.video_path = './tmp/video.mp4'
         
         # UI要素の作成
         self.textLabel = tk.Label(self, text="鍵盤位置を選んでください")
@@ -30,15 +33,16 @@ class TrimFrame(tk.Frame):
         # 確定ボタン
         self.confirm_button = tk.Button(self, text="この範囲で確定", command=self.confirm_selection)
         self.confirm_button.pack(pady=10)
-        
-        # 最初のフレームを表示
-        self.load_first_frame()
     
     def load_first_frame(self):
         """動画の最初のフレームを読み込んで表示する"""
         cap = cv2.VideoCapture(self.video_path)
-        ret, frame = cap.read()
-        
+
+        for i in range(30):
+            ret, frame = cap.read()
+            if not ret:
+                break
+            
         if ret:
             # BGRからRGBフォーマットへ変換
             img_conv = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -126,3 +130,8 @@ class TrimFrame(tk.Frame):
         else:
             # 選択されていない場合
             self.textLabel.config(text="領域を選択してください")
+
+    def tkraise(self, aboveThis = None):
+        # 最初のフレームを表示
+        self.load_first_frame()
+        return super().tkraise(aboveThis)
