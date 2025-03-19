@@ -2,7 +2,7 @@ import cv2
 
 from mcc import Video
 from mcc.Video import VideoHolder
-from mcc.midi_manager import MidiManager
+from mcc.midi.midi_manager import MidiManager
 
 def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], debug: bool = False) -> dict:
     if debug:
