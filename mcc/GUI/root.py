@@ -26,7 +26,7 @@ from mcc.GUI.frame.tlim_frame import TrimFrame
 class Application:
     def __init__(self, master):
         self.master = master
-        master.geometry("400x350")
+        master.geometry("1000x1000")
         master.grid_rowconfigure(0, weight=1)
         master.grid_columnconfigure(0, weight=1)
 

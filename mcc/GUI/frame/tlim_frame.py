@@ -12,7 +12,7 @@ class TrimFrame(tk.Frame):
         self.controller = controller
         self.trim_coords = [0, 0, 0, 0]  # x1, y1, x2, y2
         self.dragging = False
-        self.video_path = './tmp/video.mp4.webm'
+        self.video_path = './tmp/video.mp4'
         self.current_frame = 0
         self.total_frames = 0
         self.cap = None
@@ -30,12 +30,12 @@ class TrimFrame(tk.Frame):
         self.instructionLabel.pack(pady=5)
         
         # キャンバスの作成
-        self.canvas = tk.Canvas(self, width=640, height=480)
+        self.canvas = tk.Canvas(self, width=720, height=405)
         self.canvas.pack(pady=10)
         
         # フレーム選択用スライダー
         self.slider_frame = tk.Frame(self)
-        self.slider_frame.pack(fill=tk.X, pady=5)
+        self.slider_frame.pack(fill=tk.X,padx=(10,130), pady=5)
         
         self.frame_label = tk.Label(self.slider_frame, text="フレーム:")
         self.frame_label.pack(side=tk.LEFT, padx=5)
@@ -152,7 +152,7 @@ class TrimFrame(tk.Frame):
         
         if ret:
             # 必要に応じてリサイズ (OpenCVのresize関数を使用)
-            width, height = 640, 480
+            width, height = 720, 405
             frame = cv2.resize(frame, (width, height))
             
             # BGRからRGBに変換

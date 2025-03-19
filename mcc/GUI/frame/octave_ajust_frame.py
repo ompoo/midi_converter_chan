@@ -51,7 +51,7 @@ class OctaveAdjustFrame(tk.Frame):
             gyt(url)
             path = "./tmp/thumbnail.jpg"
             img = Image.open(path)
-            img = img.resize((320, 180), Image.LANCZOS)
+            img = img.resize((720,405), Image.LANCZOS)
             photo = ImageTk.PhotoImage(img)
             self.thumbnail_label.configure(image=photo)
             self.thumbnail_label.image = photo
