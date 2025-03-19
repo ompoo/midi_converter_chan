@@ -135,7 +135,11 @@ class TrimFrame(tk.Frame):
             print(f"トリミング領域が確定されました: {self.trim_coords}")
 
             vh = VideoHolder(self.video_path)
-            frame = vh.get_frame()
+            for i in range(30):
+                frame = vh.get_frame()
+                if frame is None:
+                    break
+
             y_coords = (
                 int(max(0, self.trim_coords[1] * frame.shape[0] / self.img_height)),
                 int(
@@ -145,7 +149,7 @@ class TrimFrame(tk.Frame):
                     )
                 ),
             )
-            keyboard_keys = detect_keyboard(frame, y_coords, debug=False)
+            keyboard_keys = detect_keyboard(frame, y_coords, debug=True)
             
 
             # コントローラーがあれば次の画面に遷移

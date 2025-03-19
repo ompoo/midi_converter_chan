@@ -1,5 +1,9 @@
 import cv2
 
+from mcc import Video
+from mcc.Video import VideoHolder
+from mcc.midi_manager import MidiManager
+
 def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], debug: bool = False) -> dict:
     if debug:
         # 検出結果を描画
@@ -37,7 +41,7 @@ def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], 
     # 明暗の変化を検出して黒鍵の位置を特定
     black_keys = []
     prev_pixel = 0
-    min_black_key_width = 10  # ノイズ除去用（小さすぎる変化を無視）
+    min_black_key_width = 10 * image.shape[1] / 1920  # ノイズ除去用（小さすぎる変化を無視）
 
     for x in range(1, len(scan_line)):
         if scan_line[x] == 255 and prev_pixel == 0:  # 白 → 黒（黒鍵の開始）
@@ -52,10 +56,43 @@ def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], 
     for i in range(len(black_keys) - 1):
         white_keys.append((black_keys[i][1], black_keys[i + 1][0]))
 
-    if black_keys[0][0] > 10:
+    if black_keys[0][0] > 10 * image.shape[1] / 1920:
         white_keys.insert(0, (0, black_keys[0][0]))
-    if black_keys[-1][1] < len(scan_line) - 10:
+    if black_keys[-1][1] < len(scan_line) - 10 * image.shape[1] / 1920:
         white_keys.append((black_keys[-1][1], len(scan_line) - 1))
+
+    # Calculate average width of the initially detected white keys
+    widths = [(x2 - x1) for (x1, x2) in white_keys]
+    avg_width = sum(widths) / len(widths) if widths else 0
+    print(avg_width)
+    threshold_factor = 1.3  # Adjust as needed
+
+    # Split wide keys automatically
+    split_white_keys = []
+    for x1, x2 in white_keys:
+        width = x2 - x1
+        if width > avg_width * threshold_factor:
+            mid = x1 + width // 2
+            split_white_keys.append((x1, mid))
+            split_white_keys.append((mid, x2))
+        else:
+            split_white_keys.append((x1, x2))
+
+    white_keys = split_white_keys
+
+    sounds = ["C", "D", "E", "F", "G", "A", "B"]
+    first_double = None
+    second_double = None
+    for i in range(len(white_keys) - 1):
+        if not first_double and white_keys[i][1] == white_keys[i + 1][0]:
+            first_double = i
+        elif first_double and white_keys[i][1] == white_keys[i + 1][0]:
+            second_double = i
+            break
+    if second_double - first_double == 3:
+        first_sound = 6 - first_double
+    elif second_double - first_double == 4:
+        first_sound = 2 - first_double
 
     if debug:
         print("Black Keys:", black_keys)
@@ -78,49 +115,17 @@ def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], 
             )
 
         # 結果を表示
-        # cv2.imshow("Detected Keys", output_image)
-        # cv2.waitKey(0)
-        # cv2.destroyAllWindows()
-
-        # 結果を表示
-        cv2.imshow("Detected Keyboard", image)
+        cv2.imshow("Detected Keys", output_image)
         cv2.waitKey(0)
         cv2.destroyAllWindows()
 
+        # 結果を表示
+        # cv2.imshow("Detected Keyboard", image)
+        # cv2.waitKey(0)
+        # cv2.destroyAllWindows()
+
         # 結果を保存
-        # cv2.imwrite("detected_keyboard.jpg", output_image)
-
-    # Calculate average width of the initially detected white keys
-    widths = [(x2 - x1) for (x1, x2) in white_keys]
-    avg_width = sum(widths) / len(widths) if widths else 0
-    threshold_factor = 1.3  # Adjust as needed
-
-    # Split wide keys automatically
-    split_white_keys = []
-    for x1, x2 in white_keys:
-        width = x2 - x1
-        if width > avg_width * threshold_factor:
-            mid = x1 + width // 2
-            split_white_keys.append((x1, mid))
-            split_white_keys.append((mid, x2))
-        else:
-            split_white_keys.append((x1, x2))
-
-    white_keys = split_white_keys
-
-    sounds = ["C", "D", "E", "F", "G", "A", "B"]
-    first_double = None
-    second_doulbe = None
-    for i in range(len(white_keys) - 1):
-        if not first_double and white_keys[i][1] == white_keys[i + 1][0]:
-            first_double = i
-        elif first_double and white_keys[i][1] == white_keys[i + 1][0]:
-            second_double = i
-            break
-    if second_double - first_double == 3:
-        first_sound = 6 - first_double
-    elif second_double - first_double == 4:
-        first_sound = 2 - first_double
+        cv2.imwrite("detected_keyboard.jpg", output_image)
 
     return {
         "black_keys": black_keys,
@@ -129,3 +134,11 @@ def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], 
         "first_sound_index": first_sound,
         "first_sound_name": sounds[first_sound],
     }
+
+def key_checker(vh: VideoHolder, values: dict):
+    mid = MidiManager()
+
+    vh.restart()
+
+    start_number = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, }
+    key_status = {}
