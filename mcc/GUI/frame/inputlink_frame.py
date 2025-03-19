@@ -97,6 +97,6 @@ class InputLinkFrame(tk.Frame):
         
         try:
             ydl(user_input, r'.\\mcc\\tmp')
-            self.controller.show_frame("octave")
+            self.controller.show_frame("trim")
         except Exception as e:
             self.textLabel.configure(text=f"エラー: {str(e)}")
