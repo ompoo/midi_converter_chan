@@ -1,5 +1,6 @@
 import tkinter as tk
 from mcc.get_movie_title import get_youtube_thumbnail as gyt
+from PIL import Image, ImageTk
 
 class OctaveAdjustFrame(tk.Frame):
     def __init__(self, parent,controller=None):
@@ -9,10 +10,9 @@ class OctaveAdjustFrame(tk.Frame):
         self.textLabel1 = tk.Label(self, text="オクターブ調整ページ")
         self.textLabel1.pack()
 
-        self.thumbnail = tk.PhotoImage(file="./mcc/GUI/image/thumbnail.png")
-        self.thumbnail_label = tk.Label(self, image=self.thumbnail)
+        self.thumbnail_label = tk.Label(self)
         self.thumbnail_label.pack()
-
+    
         self.textLabel2 = tk.Label(self,text="オクターブの値: ")
         self.textLabel2.pack()
 
@@ -46,4 +46,22 @@ class OctaveAdjustFrame(tk.Frame):
     def go_last(self):
         self.controller.show_frame("output")
         # frame2.tkraise()
+    
+    def update_thumbnail(self):
+        url = self.controller.data.get("url")
+        if url:
+            gyt(url)
+            path = "../tmp/thumbnail.jpg"
+            img = Image.open(path)
+            img = img.resize((200, 100), Image.LANCZOS)
+            photo = ImageTk.PhotoImage(img)
+            self.thumbnail_label.configure(image=photo)
+            self.thumbnail_label.image = photo
+        else:
+            self.thumbnail_label.config(text="URLが設定されていません")
+    
+    def tkraise(self, above_this=None):
+        super().tkraise(above_this)
+        self.update_thumbnail()
+    
 
