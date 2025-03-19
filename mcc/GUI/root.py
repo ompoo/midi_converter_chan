@@ -20,6 +20,8 @@ import shutil
 from mcc.GUI.frame.inputlink_frame import InputLinkFrame
 from mcc.GUI.frame.octave_ajust_frame import OctaveAdjustFrame
 from mcc.GUI.frame.fileoutput_frame import FileOutputFrame
+from mcc.GUI.frame.tlim_frame import TrimFrame
+
 
 class Application:
     def __init__(self, master):
@@ -32,12 +34,14 @@ class Application:
         self.input_frame = InputLinkFrame(master, self)
         self.octave_frame = OctaveAdjustFrame(master, self)
         self.output_frame = FileOutputFrame(master, self)
-        
+        self.trim_frame = TrimFrame(master, self)
+
         # すべてのフレームを配置
         self.input_frame.grid(row=0, column=0, sticky="nsew")
         self.octave_frame.grid(row=0, column=0, sticky="nsew")
         self.output_frame.grid(row=0, column=0, sticky="nsew")
-        
+        self.trim_frame.grid(row=0, column=0, sticky="nsew")
+
         
         # 最初のフレームを表示
         self.show_frame("input")
@@ -49,6 +53,8 @@ class Application:
             self.octave_frame.tkraise()
         elif frame_name == "output":
             self.output_frame.tkraise()
+        elif frame_name == "trim":
+            self.trim_frame.tkraise()
         
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# import tkinter as tk
+""" import tkinter as tk
 # from ..root import window 
 
 # def input_url(main_frame):
@@ -36,8 +36,6 @@
 #     octave_ajust_frame.tkraise()
 
 
-# """画面"""
-
 # main_frame = tk.Frame(window)
 # main_frame.grid(row=0, column=0, sticky="nsew")
 
@@ -52,13 +50,13 @@
 # btn = tk.Button(main_frame,text="入力")
 # btn.pack()
 # """"""
-
+"""
 
 import tkinter as tk
 from mcc.youtube_dler import youtube_dler as ydl
 
 class InputLinkFrame(tk.Frame):
-    def __init__(self, parent, controller):
+    def __init__(self, parent,controller=None):
         super().__init__(parent)
         self.controller = controller
         
