@@ -17,6 +17,10 @@ class TrimFrame(tk.Frame):
         self.total_frames = 0
         self.cap = None
         
+        # 開始・終了フレーム
+        self.start_frame = 0
+        self.end_frame = 0
+        
         # UI要素の作成
         self.textLabel = tk.Label(self, text="鍵盤位置を選んでください")
         self.textLabel.pack(pady=10)
@@ -52,6 +56,28 @@ class TrimFrame(tk.Frame):
         self.frame_count_label = tk.Label(self.slider_frame, text="/0")
         self.frame_count_label.pack(side=tk.LEFT, padx=5)
         
+        # 開始・終了フレーム設定用フレーム
+        self.trim_frame = tk.Frame(self)
+        self.trim_frame.pack(fill=tk.X, pady=5)
+        
+        # 開始フレーム設定ボタンとラベル
+        self.set_start_btn = tk.Button(self.trim_frame, text="開始位置を設定", command=self.set_start_frame)
+        self.set_start_btn.pack(side=tk.LEFT, padx=5)
+        
+        self.start_frame_label = tk.Label(self.trim_frame, text="開始: 0")
+        self.start_frame_label.pack(side=tk.LEFT, padx=5)
+        
+        # 終了フレーム設定ボタンとラベル
+        self.set_end_btn = tk.Button(self.trim_frame, text="終了位置を設定", command=self.set_end_frame)
+        self.set_end_btn.pack(side=tk.LEFT, padx=5)
+        
+        self.end_frame_label = tk.Label(self.trim_frame, text="終了: 0")
+        self.end_frame_label.pack(side=tk.LEFT, padx=5)
+        
+        # 範囲プレビューボタン
+        self.preview_range_btn = tk.Button(self.trim_frame, text="範囲プレビュー", command=self.preview_range)
+        self.preview_range_btn.pack(side=tk.LEFT, padx=5)
+        
         # マウスイベントの設定
         self.canvas.bind("<ButtonPress-1>", self.on_mouse_down)
         self.canvas.bind("<B1-Motion>", self.on_mouse_drag)
@@ -73,8 +99,44 @@ class TrimFrame(tk.Frame):
         self.frame_slider.config(to=self.total_frames-1)
         self.frame_count_label.config(text=f"/{self.total_frames-1}")
         
+        # 開始・終了フレームを初期化
+        self.start_frame = 0
+        self.end_frame = self.total_frames - 1
+        self.start_frame_label.config(text=f"開始: {self.start_frame}")
+        self.end_frame_label.config(text=f"終了: {self.end_frame}")
+        
         # 最初のフレームを表示
         self.load_frame(0)
+    
+    def set_start_frame(self):
+        """現在のフレームを開始フレームとして設定"""
+        self.start_frame = self.current_frame
+        self.start_frame_label.config(text=f"開始: {self.start_frame}")
+        
+        # 開始フレームが終了フレームより後になった場合、終了フレームも更新
+        if self.start_frame > self.end_frame:
+            self.end_frame = self.start_frame
+            self.end_frame_label.config(text=f"終了: {self.end_frame}")
+    
+    def set_end_frame(self):
+        """現在のフレームを終了フレームとして設定"""
+        self.end_frame = self.current_frame
+        self.end_frame_label.config(text=f"終了: {self.end_frame}")
+        
+        # 終了フレームが開始フレームより前になった場合、開始フレームも更新
+        if self.end_frame < self.start_frame:
+            self.start_frame = self.end_frame
+            self.start_frame_label.config(text=f"開始: {self.start_frame}")
+    
+    def preview_range(self):
+        """設定した範囲をプレビュー表示（簡単な確認用）"""
+        # 開始フレームに移動
+        self.frame_slider.set(self.start_frame)
+        self.load_frame(self.start_frame)
+        
+        # メッセージ表示
+        duration_sec = (self.end_frame - self.start_frame) / self.cap.get(cv2.CAP_PROP_FPS)
+        self.textLabel.config(text=f"選択範囲: {self.start_frame}〜{self.end_frame} (約{duration_sec:.1f}秒)")
     
     def load_frame(self, frame_number):
         """指定したフレーム番号のフレームを表示する"""
@@ -187,17 +249,21 @@ class TrimFrame(tk.Frame):
             min(x1, x2), min(y1, y2),
             max(x1, x2), max(y1, y2)
         ]
-    
+
     def confirm_selection(self):
-        """選択領域を確定し、次の処理へ進む"""
+        """選択領域と開始・終了フレームを確定し、次の処理へ進む"""
         if all(coord > 0 for coord in self.trim_coords[2:]):
             # 座標を保存または処理
             print(f"トリミング領域が確定されました: {self.trim_coords}")
+            print(f"開始フレーム: {self.start_frame}, 終了フレーム: {self.end_frame}")
             
             # コントローラーがあれば次の画面に遷移
             if self.controller:
                 # トリミング座標をコントローラーに渡す
                 self.controller.trim_coords = self.trim_coords
+                # 開始・終了フレームもコントローラーに渡す
+                self.controller.start_frame = self.start_frame
+                self.controller.end_frame = self.end_frame
                 # 次の画面に遷移
                 self.controller.show_frame("octave")  # 次に表示するフレーム名
         else:
