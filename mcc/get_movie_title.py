@@ -19,5 +19,5 @@ def get_youtube_thumbnail(video_url):
         print("サムネイル画像の取得に失敗しました。")
 
 # 使用例
-video_url = "https://www.youtube.com/watch?v=a_0L2f6umq0"
-get_youtube_thumbnail(video_url)
+# video_url = "https://www.youtube.com/watch?v=a_0L2f6umq0"
+# get_youtube_thumbnail(video_url)
