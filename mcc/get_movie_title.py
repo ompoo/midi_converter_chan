@@ -19,14 +19,14 @@ def get_youtube_thumbnail(video_url: str) -> None:
     response = requests.get(thumbnail_url)
     
     # ./tmp フォルダが存在しない場合は作成
-    os.makedirs("../tmp", exist_ok=True)
+    os.makedirs("./tmp", exist_ok=True)
     
     # 画像が取得できたか確認
     if response.status_code == 200:
         # ファイルを ./tmp/thumbnail.jpg として保存
-        with open("../tmp/thumbnail.jpg", "wb") as file:
+        with open("./tmp/thumbnail.jpg", "wb") as file:
             file.write(response.content)
-        print("サムネイル画像を ../tmp/thumbnail.jpg に保存しました。")
+        print("サムネイル画像を ./tmp/thumbnail.jpg に保存しました。")
     else:
         print("サムネイル画像の取得に失敗しました。")
 
