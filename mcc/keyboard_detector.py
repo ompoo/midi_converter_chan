@@ -145,7 +145,7 @@ def detect_keyboard(image: cv2.typing.MatLike, debug: bool=False) -> dict:
         # 結果を保存
         cv2.imwrite("detected_keyboard.jpg", output_image)
 
-    return {"black_keys": black_keys, "white_keys": white_keys}
+    return {"black_keys": black_keys, "white_keys": white_keys, "y": scan_y}
 
 if __name__ == "__main__":
     print(detect_keyboard(cv2.imread("./sample/sample.jpg")))
