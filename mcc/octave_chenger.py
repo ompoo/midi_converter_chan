@@ -12,8 +12,10 @@ def _notes_chenger(mid,key):
     changed_mid.save("tmp.mid")
 
 
-def notes_up(mid):
-    _notes_chenger(mid,12)# 1オクターブ上げる
+def notes_up(mid,n):
+    _notes_chenger(mid,int(12*n))# nオクターブ上げる
 
-def notes_down(mid):
-    _notes_chenger(mid,-12)# 1オクターブ下げる
+def notes_down(mid,n):
+    _notes_chenger(mid,int((-12)*n))# nオクターブ下げる
+
+
