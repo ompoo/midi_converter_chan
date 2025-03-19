@@ -1,3 +1,4 @@
+from venv import create
 import cv2
 import tkinter as tk
 from tkinter import ttk
@@ -5,6 +6,10 @@ from PIL import Image, ImageTk
 from requests import get
 
 from mcc.video_trimmer import get_duration, trim_video
+
+from mcc.Video.VideoHolder import VideoHolder
+from mcc.Video.keyboard_detector import create_midi, detect_keyboard
+
 
 class TrimFrame(tk.Frame):
     def __init__(self, parent, controller=None):
@@ -272,6 +277,24 @@ class TrimFrame(tk.Frame):
             # 座標を保存または処理
             print(f"トリミング領域が確定されました: {self.trim_coords}")
             print(f"開始フレーム: {self.start_frame}, 終了フレーム: {self.end_frame}")
+
+            vh = VideoHolder(self.video_path)
+            for i in range(30):
+                frame = vh.get_frame()
+                if frame is None:
+                    break
+
+            y_coords = (
+                int(max(0, self.trim_coords[1] * frame.shape[0] / self.img_height)),
+                int(
+                    min(
+                        frame.shape[1],
+                        self.trim_coords[3] * frame.shape[0] / self.img_height,
+                    )
+                ),
+            )
+            keyboard_keys = detect_keyboard(frame, y_coords)
+            create_midi(vh, keyboard_keys)
             
             # コントローラーがあれば次の画面に遷移
             if self.controller:
