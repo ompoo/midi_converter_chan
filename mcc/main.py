@@ -1,6 +1,6 @@
 import tkinter as tk
 import tkinter.filedialog as fd
-from YouTube_DL import YouTube_DL as ydl
+from youtube_dler import youtube_dler as ydl
 import shutil
 
 window = tk.Tk()
