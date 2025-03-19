@@ -4,7 +4,10 @@ from mcc import Video
 from mcc.Video import VideoHolder
 from mcc.midi_manager import MidiManager
 
-def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], debug: bool = False) -> dict:
+
+def detect_keyboard(
+    image: cv2.typing.MatLike, keyboard_range: tuple[int, int], debug: bool = False
+) -> dict:
     if debug:
         # 検出結果を描画
         output_image = image.copy()
@@ -41,7 +44,9 @@ def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], 
     # 明暗の変化を検出して黒鍵の位置を特定
     black_keys = []
     prev_pixel = 0
-    min_black_key_width = 10 * image.shape[1] / 1920  # ノイズ除去用（小さすぎる変化を無視）
+    min_black_key_width = (
+        10 * image.shape[1] / 1920
+    )  # ノイズ除去用（小さすぎる変化を無視）
 
     for x in range(1, len(scan_line)):
         if scan_line[x] == 255 and prev_pixel == 0:  # 白 → 黒（黒鍵の開始）
@@ -135,10 +140,29 @@ def detect_keyboard(image: cv2.typing.MatLike, keyboard_range: tuple[int, int], 
         "first_sound_name": sounds[first_sound],
     }
 
+
 def key_checker(vh: VideoHolder, values: dict):
     mid = MidiManager()
 
     vh.restart()
 
-    start_number = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, }
+    start_numbers = {
+        "C": 0,
+        "C#": 1,
+        "D": 2,
+        "D#": 3,
+        "E": 4,
+        "F": 5,
+        "F#": 6,
+        "G": 7,
+        "G#": 8,
+        "A": 9,
+        "A#": 10,
+        "B": 11,
+    }
+
+    start_number = start_numbers[values["first_sound_name"]]
+    if values["white_keys"][0][0] != 0:
+        start_number -= 1
+
     key_status = {}
