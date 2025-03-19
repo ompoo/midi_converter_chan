@@ -1,8 +1,7 @@
 import cv2
 
-from mcc import Video
 from mcc.Video import VideoHolder
-from mcc.midi_manager import MidiManager
+from mcc.midi.midi_manager import MidiManager
 
 
 def detect_keyboard(
@@ -141,10 +140,14 @@ def detect_keyboard(
     }
 
 
-def key_checker(vh: VideoHolder, values: dict):
+def create_midi(vh: VideoHolder, values: dict):
     mid = MidiManager()
 
     vh.restart()
+    for i in range(30):
+        frame = vh.get_frame()
+        if frame is None:
+            break
 
     start_numbers = {
         "C": 0,
@@ -165,4 +168,129 @@ def key_checker(vh: VideoHolder, values: dict):
     if values["white_keys"][0][0] != 0:
         start_number -= 1
 
-    key_status = {}
+    key_status = []
+    white_index = 0
+    black_index = 0
+    while white_index < len(values["white_keys"]) and black_index < len(
+        values["black_keys"]
+    ):
+        if values["white_keys"][white_index][0] < values["black_keys"][black_index][0]:
+            middle = int(
+                values["white_keys"][white_index][0]
+                + (
+                    values["white_keys"][white_index][1]
+                    - values["white_keys"][white_index][0]
+                )
+                / 2
+            )
+            key_status.append(
+                {
+                    "range": (middle - 1, middle + 1),
+                    "status": False,
+                    "note_number": start_number,
+                    "kind": "white",
+                    "prev_hsv": [None, None, None],
+                }
+            )
+            white_index += 1
+        else:
+            middle = int(
+                values["black_keys"][black_index][0]
+                + (
+                    values["black_keys"][black_index][1]
+                    - values["black_keys"][black_index][0]
+                )
+                / 2
+            )
+            key_status.append(
+                {
+                    "range": (middle - 1, middle + 1),
+                    "status": False,
+                    "note_number": start_number,
+                    "kind": "black",
+                    "prev_hsv": [None, None, None],
+                }
+            )
+            black_index += 1
+        start_number += 1
+    while white_index < len(values["white_keys"]):
+        middle = int(
+            values["white_keys"][white_index][0]
+            + (
+                values["white_keys"][white_index][1]
+                - values["white_keys"][white_index][0]
+            )
+            / 2
+        )
+        key_status.append(
+            {
+                "range": (middle - 1, middle + 1),
+                "status": False,
+                "note_number": start_number,
+                "kind": "white",
+                "prev_hsv": [None, None, None],
+            }
+        )
+        white_index += 1
+        start_number += 1
+    while black_index < len(values["black_keys"]):
+        middle = int(
+            values["black_keys"][black_index][0]
+            + (
+                values["black_keys"][black_index][1]
+                - values["black_keys"][black_index][0]
+            )
+            / 2
+        )
+        key_status.append(
+            {
+                "range": (middle - 1, middle + 1),
+                "status": False,
+                "note_number": start_number,
+                "kind": "black",
+                "prev_hsv": [None, None, None],
+            }
+        )
+        black_index += 1
+
+    first_frame = vh.get_frame()
+    first_frame_blurred = cv2.GaussianBlur(first_frame, (5, 5), 0)
+    first_frame_hsv = cv2.cvtColor(first_frame_blurred, cv2.COLOR_BGR2HSV)
+    for dic in key_status:
+        for i in range(len(dic["range"])):
+            dic["prev_hsv"][i] = first_frame_hsv[values["y"], dic["range"][i]]
+
+    color_diff_threshold = 30
+    frame_count = 0
+    latest_event = 0
+
+    while True:
+        current_frame = vh.get_frame()
+        print(frame_count)
+        if current_frame is None:
+            break
+        current_frame_blurred = cv2.GaussianBlur(current_frame, (5, 5), 0)
+        current_frame_hsv = cv2.cvtColor(current_frame_blurred, cv2.COLOR_BGR2HSV)
+        for dic in key_status:
+            diffs = []
+            for i in range(len(dic["range"])):
+                color = current_frame_hsv[values["y"], dic["range"][i]]
+                diffs.append(
+                    cv2.norm(color, dic["prev_hsv"][i], cv2.NORM_L2)
+                )
+                dic["prev_hsv"][i] = color
+            if sorted(diffs)[1] > color_diff_threshold:
+                time = int((frame_count * 480 * 120) / (vh.cap.get(cv2.CAP_PROP_FPS) * 60)) - latest_event
+                if not dic["status"]:
+                    mid.add_note_on(dic["note_number"], time)
+                    latest_event += time
+                    dic["status"] = True
+                else:
+                    mid.add_note_off(dic["note_number"], time)
+                    latest_event += time
+                    dic["status"] = False
+        frame_count += 1
+                
+    mid.save("./output.mid")
+
+    print(key_status)

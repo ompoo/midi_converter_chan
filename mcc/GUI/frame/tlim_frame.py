@@ -1,3 +1,4 @@
+from venv import create
 import cv2
 import tkinter as tk
 from PIL import Image, ImageTk
@@ -6,7 +7,7 @@ from requests import get
 from mcc.video_trimmer import get_duration, trim_video
 
 from mcc.Video.VideoHolder import VideoHolder
-from mcc.Video.keyboard_detector import detect_keyboard
+from mcc.Video.keyboard_detector import create_midi, detect_keyboard
 
 
 class TrimFrame(tk.Frame):
@@ -149,7 +150,8 @@ class TrimFrame(tk.Frame):
                     )
                 ),
             )
-            keyboard_keys = detect_keyboard(frame, y_coords, debug=True)
+            keyboard_keys = detect_keyboard(frame, y_coords)
+            create_midi(vh, keyboard_keys)
             
 
             # コントローラーがあれば次の画面に遷移

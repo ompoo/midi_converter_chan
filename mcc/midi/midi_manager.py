@@ -21,7 +21,7 @@ class MidiManager:
     def add_track(self, track):
         self.mid.tracks.append(track)
 
-    def add_note(self, note, velocity, delay=0, duration=480):
+    def add_note_on(self, note, time, velocity=64):
         """
         note_on イベントは delay だけ待って追加され、
         note_off イベントは note_on から duration 後に追加されます。
@@ -29,9 +29,11 @@ class MidiManager:
         duration: note_on 後に note_off までのデルタタイム（ticks）
         ms
         """
-        self.track.append(Message('note_on', note=note, velocity=velocity, time=delay))
+        self.track.append(Message('note_on', note=note, velocity=velocity, time=time))
         # note_off は note_on から duration tick 後に発生
-        self.track.append(Message('note_off', note=note, velocity=0, time=duration))
+    
+    def add_note_off(self, note, time):
+        self.track.append(Message('note_off', note=note, velocity=0, time=time))
 
     def get_track(self, index):
         return self.mid.tracks[index]
