@@ -1,12 +1,17 @@
 import tkinter as tk
+from mcc.get_movie_title import get_youtube_thumbnail as gyt
 
 class OctaveAdjustFrame(tk.Frame):
     def __init__(self, parent,controller=None):
         super().__init__(parent)
         self.controller = controller
     
-        self.textLabel1 = tk.Label(self, text="オクターブを変更する")
+        self.textLabel1 = tk.Label(self, text="オクターブ調整ページ")
         self.textLabel1.pack()
+
+        self.thumbnail = tk.PhotoImage(file="./mcc/GUI/image/thumbnail.png")
+        self.thumbnail_label = tk.Label(self, image=self.thumbnail)
+        self.thumbnail_label.pack()
 
         self.textLabel2 = tk.Label(self,text="オクターブの値: ")
         self.textLabel2.pack()
@@ -36,6 +41,7 @@ class OctaveAdjustFrame(tk.Frame):
 
     def stop_music(self):
         print("音楽を停止します")
+        url= self.data["url"]
 
     def go_last(self):
         self.controller.show_frame("output")
