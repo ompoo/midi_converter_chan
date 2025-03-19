@@ -269,7 +269,7 @@ def create_midi(vh: VideoHolder, values: dict):
     white_default = [sum(map(int, x)) / len(x) for x in zip(*white_samples)]
     black_default = [sum(map(int, x)) / len(x) for x in zip(*black_samples)]
 
-    color_diff_threshold = 50
+    color_diff_threshold = 60
     frame_count = 0
     latest_event = 0
 
