@@ -1,6 +1,6 @@
 import requests
 
-def get_youtube_thumbnail(video_url):
+def get_youtube_thumbnail(video_url :str) -> None:
     # 動画URLからIDを抽出
     video_id = video_url.split("v=")[-1]
     

@@ -1,6 +1,6 @@
 import cv2
 
-def get_first_frame(video_path):
+def get_first_frame(video_path :str) -> None:
     # 動画を開く
     cap = cv2.VideoCapture(video_path)
 
