@@ -51,7 +51,7 @@ class OctaveAdjustFrame(tk.Frame):
         url = self.controller.data.get("url")
         if url:
             gyt(url)
-            path = "../tmp/thumbnail.jpg"
+            path = "./tmp/thumbnail.jpg"
             img = Image.open(path)
             img = img.resize((200, 100), Image.LANCZOS)
             photo = ImageTk.PhotoImage(img)

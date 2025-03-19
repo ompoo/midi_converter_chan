@@ -97,7 +97,7 @@ class InputLinkFrame(tk.Frame):
         
         try:
             self.controller.data["url"] = user_input
-            ydl(user_input, r'.\\mcc\\tmp')
+            ydl(user_input, r'./tmp')
             self.controller.show_frame("trim")
         except Exception as e:
             self.textLabel.configure(text=f"エラー: {str(e)}")
