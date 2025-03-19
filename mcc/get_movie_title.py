@@ -1,8 +1,15 @@
 import requests
+import re
 
-def get_youtube_thumbnail(video_url :str) -> None:
-    # 動画URLからIDを抽出
-    video_id = video_url.split("v=")[-1]
+def get_youtube_thumbnail(video_url: str) -> None:
+    # 正規表現を使って動画IDを抽出
+    match = re.search(r"v=([a-zA-Z0-9_-]+)", video_url)
+    
+    if not match:
+        print("動画IDの抽出に失敗しました。URLが正しいか確認してください。")
+        return
+    
+    video_id = match.group(1)
     
     # サムネイルURLを生成
     thumbnail_url = f"https://img.youtube.com/vi/{video_id}/maxresdefault.jpg"
@@ -19,5 +26,5 @@ def get_youtube_thumbnail(video_url :str) -> None:
         print("サムネイル画像の取得に失敗しました。")
 
 # 使用例
-# video_url = "https://www.youtube.com/watch?v=a_0L2f6umq0"
+# video_url = "https://www.youtube.com/watch?v=2R_LwO3Zi7s&ab_channel=RIN__"
 # get_youtube_thumbnail(video_url)
