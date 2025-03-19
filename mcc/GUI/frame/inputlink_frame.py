@@ -1,13 +1,17 @@
 import tkinter as tk
 from tkinter import messagebox
 from mcc.youtube_dler import youtube_dler as ydl
+from PIL import Image, ImageTk
 
 class InputLinkFrame(tk.Frame):
     def __init__(self, parent,controller=None):
         super().__init__(parent)
         self.controller = controller
+
+
         
-        # UIコンポーネント
+        # Pillowを使って画像を開き、tk.PhotoImageに変換
+         # UIコンポーネント
         self.titleLabel = tk.Label(self, text="Midi Converter Chan", font=("Arial", 24))
         self.titleLabel.pack(pady=(20, 20), padx=20)
         
@@ -16,6 +20,28 @@ class InputLinkFrame(tk.Frame):
         
         self.btn = tk.Button(self, text="入力", command=self.process_url)
         self.btn.pack()
+        self.image = Image.open("./sample/MCCchan.jpg")  # 画像を開く
+         # 画像の元のサイズを取得
+        original_width, original_height = self.image.size
+
+        # 縦横比を維持してリサイズするための新しいサイズを計算
+        max_width = 720 * 1.5
+        max_height = 405 * 1.5
+
+        # 縦横比を維持したサイズ変更
+        ratio = min(max_width / original_width, max_height / original_height)
+        new_width = int(original_width * ratio)
+        new_height = int(original_height * ratio)
+
+        # 画像をリサイズ
+        self.image = self.image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+
+        self.photo = ImageTk.PhotoImage(self.image)  # tkinterが扱える形式に変換
+
+        # ラベルに画像を設定
+        self.image_label = tk.Label(self, image=self.photo)
+        self.image_label.pack()
+       
     
     def create_url_entry(self):
         entry = tk.Entry(self, justify="center", width=40)
