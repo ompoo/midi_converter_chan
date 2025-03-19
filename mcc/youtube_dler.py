@@ -1,4 +1,4 @@
-from __future__ import unicode_literals  # ファイルの最初に移動
+
 import youtube_dl
 
 def youtube_dler(url :str, save_path :str) -> None:
