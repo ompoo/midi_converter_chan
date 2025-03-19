@@ -40,15 +40,7 @@ class TrimFrame(tk.Frame):
         self.frame_label = tk.Label(self.slider_frame, text="フレーム:")
         self.frame_label.pack(side=tk.LEFT, padx=5)
         
-        self.frame_slider = ttk.Scale(
-            self.slider_frame, 
-            from_=0, 
-            to=100,  # 仮の値（動画読み込み時に更新）
-            orient=tk.HORIZONTAL, 
-            command=self.on_slider_change
-        )
-        self.frame_slider.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=5)
-        
+
         self.frame_entry = tk.Entry(self.slider_frame, width=5)
         self.frame_entry.pack(side=tk.LEFT, padx=5)
         self.frame_entry.bind("<Return>", self.on_frame_entry)
@@ -86,7 +78,19 @@ class TrimFrame(tk.Frame):
         # 確定ボタン
         self.confirm_button = tk.Button(self, text="この範囲で確定", command=self.confirm_selection)
         self.confirm_button.pack(pady=10)
-    
+
+        self.frame_slider = ttk.Scale(
+            self.slider_frame, 
+            from_=0, 
+            to=100,  # 仮の値（動画読み込み時に更新）
+            orient=tk.HORIZONTAL, 
+            command=self.on_slider_change
+        )
+        self.frame_slider.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=5)
+        
+        # スライダーのリリースイベントを追加
+        self.frame_slider.bind("<ButtonRelease-1>", self.on_slider_release)
+        
     def initialize_video(self):
         """動画を初期化し、総フレーム数を取得する"""
         if self.cap is not None:
@@ -139,7 +143,7 @@ class TrimFrame(tk.Frame):
         self.textLabel.config(text=f"選択範囲: {self.start_frame}〜{self.end_frame} (約{duration_sec:.1f}秒)")
     
     def load_frame(self, frame_number):
-        """指定したフレーム番号のフレームを表示する"""
+        """指定したフレーム番号のフレームを表示する (高速化版)"""
         if self.cap is None:
             return
             
@@ -147,16 +151,16 @@ class TrimFrame(tk.Frame):
         ret, frame = self.cap.read()
         
         if ret:
-            # BGRからRGBフォーマットへ変換
-            img_conv = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            # Pillowイメージへ変換          
-            pil_img = Image.fromarray(img_conv)
-            # リサイズ（必要に応じて）
+            # 必要に応じてリサイズ (OpenCVのresize関数を使用)
             width, height = 640, 480
-            pil_img = pil_img.resize((width, height), Image.LANCZOS)
+            frame = cv2.resize(frame, (width, height))
             
-            # TKイメージへ変換
-            self.tk_img = ImageTk.PhotoImage(image=pil_img)
+            # BGRからRGBに変換
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            
+            # NumPy配列を直接使ってPhotoImageを作成
+            self.tk_img = ImageTk.PhotoImage(image=Image.fromarray(frame))
+            
             self.canvas.delete('video')
             self.canvas.create_image(0, 0, image=self.tk_img, anchor=tk.NW, tag='video')
             self.canvas.config(width=width, height=height)
@@ -168,7 +172,7 @@ class TrimFrame(tk.Frame):
             # 選択範囲を再描画
             if all(coord > 0 for coord in self.trim_coords[2:]):
                 self.redraw_selection()
-    
+
     def on_slider_change(self, value):
         """スライダーの値が変更されたときの処理"""
         frame_number = int(float(value))
@@ -242,6 +246,18 @@ class TrimFrame(tk.Frame):
         selected_area = f"選択領域: ({self.trim_coords[0]}, {self.trim_coords[1]}) - ({self.trim_coords[2]}, {self.trim_coords[3]})"
         self.textLabel.config(text=selected_area)
     
+    def on_slider_change(self, value):
+        """スライダーの値が変更されたときの処理（フレーム番号のみ更新）"""
+        frame_number = int(float(value))
+        self.current_frame = frame_number
+        self.frame_entry.delete(0, tk.END)
+        self.frame_entry.insert(0, str(frame_number))
+        # フレームの読み込みはここでは行わない
+
+    def on_slider_release(self, event):
+        """スライダーから手を離した時の処理（実際にフレームを読み込む）"""
+        self.load_frame(self.current_frame)
+
     def normalize_coords(self):
         """座標を正規化する（x1 < x2, y1 < y2 になるように）"""
         x1, y1, x2, y2 = self.trim_coords
