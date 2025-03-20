@@ -4,6 +4,8 @@ import youtube_dl
 def youtube_dler(url :str, save_path :str) -> None:
     ydl_opts = {
         'outtmpl': save_path + '/video.mp4',  # 保存先とファイル名のテンプレート
+        'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',  # mp4形式を優先
+        'merge_output_format': 'mp4'  # 結合時の出力形式をmp4に指定
     }
     with youtube_dl.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
