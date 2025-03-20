@@ -4,7 +4,7 @@ import os
 
 def get_youtube_thumbnail(video_url: str) -> None:
     # 正規表現を使って動画IDを抽出
-    match = re.search(r"v=([a-zA-Z0-9_-]+)", video_url)
+    match = re.search(r"(?:v=|youtu\.be\/)([a-zA-Z0-9_-]+)", video_url)
     
     if not match:
         print("動画IDの抽出に失敗しました。URLが正しいか確認してください。")
@@ -32,4 +32,5 @@ def get_youtube_thumbnail(video_url: str) -> None:
 
 # 使用例
 # video_url = "https://www.youtube.com/watch?v=2R_LwO3Zi7s&ab_channel=RIN__"
+# video_url = "https://youtu.be/gIui1OFf0Dw"
 # get_youtube_thumbnail(video_url)
