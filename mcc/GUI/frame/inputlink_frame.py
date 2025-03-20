@@ -48,6 +48,8 @@ class InputLinkFrame(tk.Frame):
         try:
             self.controller.data["url"] = user_input
             ydl(user_input, r'./tmp')
+            #もし10秒変化がなかったなエラー処理
+            #ファイル名がhttpから始まらない場合エラー処理
             self.controller.show_frame("trim")
         except Exception as e:
-            self.textLabel.configure(text=f"エラー: {str(e)}")
+            messagebox.showerror("エラー",text=f"エラー: {str(e)}")
