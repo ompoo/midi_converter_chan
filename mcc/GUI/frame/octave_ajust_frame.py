@@ -2,6 +2,9 @@ import tkinter as tk
 from mcc.get_movie_title import get_youtube_thumbnail as gyt
 from PIL import Image, ImageTk
 
+from mcc.midi.midi_manager import MidiManager
+from mcc.midi.midi_play import MidiPlayer
+
 class OctaveAdjustFrame(tk.Frame):
     def __init__(self, parent,controller=None):
         super().__init__(parent)
@@ -30,12 +33,17 @@ class OctaveAdjustFrame(tk.Frame):
         self.ok_btn = tk.Button(self, text="✓ 確定", command=self.go_last)
         self.ok_btn.pack(side="left", padx=5)
 
+        self.midiplay = MidiPlayer()
+
     def octave_value(self,value):
         # print("オクターブの値:", value)
         self.octave_value_label.configure(text="オクターブの値: " + value)
+        self.midiplay.change_octave(value)
 
     def check_octave(self):
         value = self.var.get()
+        self.midiplay.initialize()
+        self.midiplay.play_midi_file("./sample/midi_sample.mid")
         print("音楽を再生中です")
 
     def stop_music(self):

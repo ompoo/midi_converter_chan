@@ -7,6 +7,7 @@ class MidiPlayer:
         self.active_notes = set()  # 現在鳴っているノートを管理するセット
         self.midiout = None
         self.current_octave = 0
+
     
     def find_ms_gs_port(self):
         """
