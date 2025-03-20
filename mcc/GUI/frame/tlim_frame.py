@@ -2,7 +2,7 @@ import threading
 from venv import create
 import cv2
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 from PIL import Image, ImageTk
 from requests import get
 
@@ -275,6 +275,10 @@ class TrimFrame(tk.Frame):
     def confirm_selection(self):
         """選択領域と開始・終了フレームを確定し、次の処理へ進む"""
         if all(coord > 0 for coord in self.trim_coords[2:]):
+
+            # ポップアップ表示
+            messagebox.showinfo("情報", "トリミング領域が確定されました")
+
             # 座標を保存または処理
             print(f"トリミング領域が確定されました: {self.trim_coords}")
             print(f"開始フレーム: {self.start_frame}, 終了フレーム: {self.end_frame}")
