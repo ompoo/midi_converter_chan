@@ -26,3 +26,4 @@ class FileOutputFrame(tk.Frame):
             shutil.rmtree(r'./tmp')
         except Exception as e:
             print("一時フォルダの削除中にエラーが発生しました:", e)
+        self.controller.show_frame("input")

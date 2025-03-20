@@ -329,6 +329,8 @@ class TrimFrame(tk.Frame):
     def _process_video(self, first_frame: cv2.typing.MatLike, y_coords: tuple, vh: VideoHolder):
         keyboard_keys = detect_keyboard(first_frame, y_coords)
         create_midi(vh, keyboard_keys, self.start_frame, self.end_frame)
+        vh.close()
+        self.cap.release()
         self.after(0, self.process_complete)
 
     def tkraise(self, aboveThis = None):
