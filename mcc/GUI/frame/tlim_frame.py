@@ -1,3 +1,4 @@
+import threading
 from venv import create
 import cv2
 import tkinter as tk
@@ -295,16 +296,18 @@ class TrimFrame(tk.Frame):
                     )
                 ),
             )
-            keyboard_keys = detect_keyboard(frame, y_coords)
-            create_midi(vh, keyboard_keys, self.start_frame, self.end_frame)
-            
-            # コントローラーがあれば次の画面に遷移
-            if self.controller:
-                # 次の画面に遷移
-                self.controller.show_frame("octave")  # 次に表示するフレーム名
+
+            threading.Thread(target=self._process_video, args=(frame, y_coords, vh)).start()
         else:
             # 選択されていない場合
             self.textLabel.config(text="領域を選択してください")
+
+    def _process_video(self, first_frame: cv2.typing.MatLike, y_coords: tuple, vh: VideoHolder):
+        keyboard_keys = detect_keyboard(first_frame, y_coords)
+        create_midi(vh, keyboard_keys, self.start_frame, self.end_frame)
+        if self.controller:
+            # 次の画面に遷移
+            self.controller.show_frame("octave")  # 次に表示するフレーム名
 
     def tkraise(self, aboveThis = None):
         # 動画を初期化して最初のフレームを表示
