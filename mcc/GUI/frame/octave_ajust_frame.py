@@ -55,7 +55,7 @@ class OctaveAdjustFrame(tk.Frame):
         # 現在のオクターブ値を取得して再生
         value = self.var.get()
         self.midiplay.change_octave(value)  # 念のため再設定
-        self.midiplay.play_midi_file("./sample/midi_sample.mid")
+        self.midiplay.play_midi_file("./tmp/output.mid")
         print(f"音楽を再生中です (オクターブ: {value})")
 
     def stop_music(self):
@@ -81,6 +81,8 @@ class OctaveAdjustFrame(tk.Frame):
         else:
             self.thumbnail_label.config(text="サムネイルを取得できません")
     
+
+    # オーバーライド
     def tkraise(self, above_this=None):
         # フレームを表示する際に初期化
         result = super().tkraise(above_this)
