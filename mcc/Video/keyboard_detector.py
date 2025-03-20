@@ -140,13 +140,11 @@ def detect_keyboard(
     }
 
 
-def create_midi(vh: VideoHolder, values: dict):
+def create_midi(vh: VideoHolder, values: dict, start_frame: int, end_frame: int):
     mid = MidiManager()
 
-    print(values)
-
     vh.restart()
-    for i in range(30):
+    for i in range(start_frame - 1):
         frame = vh.get_frame()
         if frame is None:
             break
@@ -260,11 +258,13 @@ def create_midi(vh: VideoHolder, values: dict):
     for dic in key_status:
         for i in range(len(ranges)):
             if dic["kind"] == "white":
-                white_samples.append(first_frame_blurred[values["y"] + ranges[i], dic["middle"]])
-                print(f'{first_frame_blurred[values["y"] + ranges[i], dic["middle"]]}, {dic["middle"]}, {dic["kind"]}')
+                white_samples.append(
+                    first_frame_blurred[values["y"] + ranges[i], dic["middle"]]
+                )
             else:
-                black_samples.append(first_frame_blurred[values["y"] + ranges[i], dic["middle"]])
-                print(f'{first_frame_blurred[values["y"] + ranges[i], dic["middle"]]}, {dic["middle"]}, {dic["kind"]}')
+                black_samples.append(
+                    first_frame_blurred[values["y"] + ranges[i], dic["middle"]]
+                )
 
     white_default = [sum(map(int, x)) / len(x) for x in zip(*white_samples)]
     black_default = [sum(map(int, x)) / len(x) for x in zip(*black_samples)]
@@ -273,48 +273,56 @@ def create_midi(vh: VideoHolder, values: dict):
     frame_count = 0
     latest_event = 0
 
-    with open("output.txt", "w") as f:
-        while True:
-            current_frame = vh.get_frame()
-            if current_frame is None:
-                break
-            current_frame_blurred = cv2.GaussianBlur(current_frame, (5, 5), 0)
-            for dic in key_status:
-                diffs = []
-                for i in range(len(ranges)):
-                    color = current_frame_blurred[values["y"] + ranges[i], dic["middle"]]
-                    if dic["kind"] == "white":
-                        diffs.append(
-                            sum(
-                                [
-                                    abs(color[j] - white_default[j])
-                                    for j in range(len(color))
-                                ]
-                            )
+    while frame_count + start_frame < end_frame:
+        current_frame = vh.get_frame()
+        if current_frame is None:
+            break
+        current_frame_blurred = cv2.GaussianBlur(current_frame, (5, 5), 0)
+        for dic in key_status:
+            diffs = []
+            for i in range(len(ranges)):
+                color = current_frame_blurred[values["y"] + ranges[i], dic["middle"]]
+                if dic["kind"] == "white":
+                    diffs.append(
+                        sum(
+                            [
+                                abs(color[j] - white_default[j])
+                                for j in range(len(color))
+                            ]
                         )
-                    else:
-                        diffs.append(
-                            sum(
-                                [
-                                    abs(color[j] - black_default[j])
-                                    for j in range(len(color))
-                                ]
-                            )
-                        )
-                if sorted(diffs)[int(len(ranges) / 2)] > color_diff_threshold:
-                    time = int((frame_count * 480 * 120) / (vh.cap.get(cv2.CAP_PROP_FPS) * 60)) - latest_event
-                    if not dic["status"]:
-                        mid.add_note_on(dic["note_number"], time)
-                        f.write(f"on: {dic['note_number']} {time}\n")
-                        latest_event += time
-                        dic["status"] = True
+                    )
                 else:
-                    if dic["status"]:
-                        time = int((frame_count * 480 * 120) / (vh.cap.get(cv2.CAP_PROP_FPS) * 60)) - latest_event
-                        mid.add_note_off(dic["note_number"], time)
-                        f.write(f"off: {dic['note_number']} {time}\n")
-                        latest_event += time
-                        dic["status"] = False
-            frame_count += 1
-                
-    mid.save("./output.mid")
+                    diffs.append(
+                        sum(
+                            [
+                                abs(color[j] - black_default[j])
+                                for j in range(len(color))
+                            ]
+                        )
+                    )
+            if sorted(diffs)[int(len(ranges) / 2)] > color_diff_threshold:
+                time = (
+                    int((frame_count * 480 * 120) / (vh.cap.get(cv2.CAP_PROP_FPS) * 60))
+                    - latest_event
+                )
+                if not dic["status"]:
+                    mid.add_note_on(dic["note_number"], time)
+                    latest_event += time
+                    dic["status"] = True
+            else:
+                if dic["status"]:
+                    time = (
+                        int(
+                            (frame_count * 480 * 120)
+                            / (vh.cap.get(cv2.CAP_PROP_FPS) * 60)
+                        )
+                        - latest_event
+                    )
+                    mid.add_note_off(dic["note_number"], time)
+                    latest_event += time
+                    dic["status"] = False
+        frame_count += 1
+
+    mid.save("./tmp/output.mid")
+    print("[INFO] MIDI ファイルを保存しました。")
+    return
