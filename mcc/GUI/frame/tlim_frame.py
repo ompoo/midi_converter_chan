@@ -277,9 +277,11 @@ class TrimFrame(tk.Frame):
             # 座標を保存または処理
             print(f"トリミング領域が確定されました: {self.trim_coords}")
             print(f"開始フレーム: {self.start_frame}, 終了フレーム: {self.end_frame}")
+            self.start_frame += 1
+            self.end_frame += 1
 
             vh = VideoHolder(self.video_path)
-            for i in range(30):
+            for i in range(self.start_frame):
                 frame = vh.get_frame()
                 if frame is None:
                     break
@@ -294,15 +296,10 @@ class TrimFrame(tk.Frame):
                 ),
             )
             keyboard_keys = detect_keyboard(frame, y_coords)
-            create_midi(vh, keyboard_keys)
+            create_midi(vh, keyboard_keys, self.start_frame, self.end_frame)
             
             # コントローラーがあれば次の画面に遷移
             if self.controller:
-                # トリミング座標をコントローラーに渡す
-                self.controller.trim_coords = self.trim_coords
-                # 開始・終了フレームもコントローラーに渡す
-                self.controller.start_frame = self.start_frame
-                self.controller.end_frame = self.end_frame
                 # 次の画面に遷移
                 self.controller.show_frame("octave")  # 次に表示するフレーム名
         else:
