@@ -72,6 +72,7 @@ class OctaveAdjustFrame(tk.Frame):
     def check_octave(self):
         # 現在のオクターブ値を取得して再生
         value = self.var.get()
+        self.midiplay.stop_playback()
         self.midiplay.change_octave(value)  # 念のため再設定
         self.midiplay.play_midi_file("./tmp/output.mid")
         print(f"音楽を再生中です (オクターブ: {value})")
@@ -126,6 +127,16 @@ class OctaveAdjustFrame(tk.Frame):
         # クラスが破棄されるとき、MIDIリソースを解放
         if hasattr(self, 'midiplay'):
             self.midiplay.close()
+
+    def cleanup(self):
+        """フレームが非表示になる前に呼び出され、MIDIリソースを解放します"""
+        print("OctaveAdjustFrame のクリーンアップを実行します")
+        if hasattr(self, 'midiplay'):
+            # 再生停止と資源解放
+            self.midiplay.stop_playback()
+            self.midiplay.close()
+            # フレームが再表示されたときに初期化されるように
+            self.midiplay = None
     def _update_image(self):
         if not hasattr(self, "original_image"):
             return
