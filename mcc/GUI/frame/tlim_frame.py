@@ -277,7 +277,7 @@ class TrimFrame(tk.Frame):
         if all(coord > 0 for coord in self.trim_coords[2:]):
 
             # ポップアップ表示
-            messagebox.showinfo("情報", "トリミング領域が確定されました")
+            self.processing_popup()
 
             # 座標を保存または処理
             print(f"トリミング領域が確定されました: {self.trim_coords}")
@@ -306,12 +306,30 @@ class TrimFrame(tk.Frame):
             # 選択されていない場合
             self.textLabel.config(text="領域を選択してください")
 
+    def processing_popup(self):
+        """処理中ポップアップの表示"""
+        self.popup = tk.Toplevel(self)
+        self.popup.title("処理中")
+        self.popup.geometry("200x100")
+        self.popup.transient(self)  # メインウィンドウの前面に
+        self.popup.grab_set()  # 背後の操作を無効化
+
+        label = ttk.Label(self.popup, text="処理中...", font=("Arial", 14))
+        label.pack(expand=True, pady=20)
+
+        self.popup.update_idletasks()  # 画面を即座に更新
+
+    def process_complete(self):
+        """処理完了時にポップアップを閉じて次の画面に遷移"""
+        self.popup.destroy()  # ポップアップを閉じる
+        if self.controller:
+            # 次の画面に遷移
+            self.controller.show_frame("octave")
+
     def _process_video(self, first_frame: cv2.typing.MatLike, y_coords: tuple, vh: VideoHolder):
         keyboard_keys = detect_keyboard(first_frame, y_coords)
         create_midi(vh, keyboard_keys, self.start_frame, self.end_frame)
-        if self.controller:
-            # 次の画面に遷移
-            self.controller.show_frame("octave")  # 次に表示するフレーム名
+        self.after(0, self.process_complete)
 
     def tkraise(self, aboveThis = None):
         # 動画を初期化して最初のフレームを表示
