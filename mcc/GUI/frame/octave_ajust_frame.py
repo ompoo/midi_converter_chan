@@ -52,8 +52,7 @@ class OctaveAdjustFrame(tk.Frame):
         # ウィンドウサイズ変更時にサムネイルの再配置を行う
         self._update_image()
 
-        self.ok_btn = tk.Button(self, text="✓ 確定", command=self.go_last)
-        self.ok_btn.pack(side="left", padx=5)
+        
 
         # MIDIプレーヤーの初期化
         self.midiplay = MidiPlayer()
