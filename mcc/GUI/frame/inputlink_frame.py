@@ -13,7 +13,7 @@ class InputLinkFrame(tk.Frame):
         # Pillowを使って画像を開き、tk.PhotoImageに変換
          # UIコンポーネント
         self.titleLabel = tk.Label(self, text="Midi Converter Chan", font=("Arial", 24))
-        self.titleLabel.pack(pady=(20, 20), padx=20)
+        self.titleLabel.pack(pady=(20, 20), padx=20,fill=tk.X)
         
         self.entry = self.create_url_entry()
         self.entry.pack(padx=10, pady=10)
@@ -68,7 +68,7 @@ class InputLinkFrame(tk.Frame):
         if user_input == self.placeholder or not user_input.strip():
             messagebox.showerror("入力エラー", "正しいURLを入力してください")
             return
-        self.titleLabel.configure(text="読み込み中...")
+        self.titleLabel.configure(text="読み込み中...",font=("Arial", 24),  )
         self.titleLabel.update_idletasks()
         
         try:
