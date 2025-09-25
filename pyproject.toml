@@ -12,8 +12,5 @@ dependencies = [
     "pillow>=11.1.0",
     "python-rtmidi>=1.5.8",
     "requests>=2.32.3",
-    "youtube-dl",
+    "yt-dlp>=2024.1.1",
 ]
-
-[tool.uv.sources]
-youtube-dl = { git = "https://github.com/ytdl-org/youtube-dl" }

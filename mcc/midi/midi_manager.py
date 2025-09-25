@@ -3,7 +3,7 @@ from mido import Message, MidiFile, MidiTrack, MetaMessage
 
 class MidiManager:
     def __init__(self):
-        self.mid = MidiFile()  # 新しい MIDI ファイルの作成
+        self.mid = MidiFile()  
         self.track = MidiTrack()
         self.mid.tracks.append(self.track)
         
